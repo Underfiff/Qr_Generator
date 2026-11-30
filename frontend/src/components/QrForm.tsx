@@ -1,23 +1,9 @@
 import { useState, type FormEvent, type ReactElement } from 'react'
 import { api, type ApiError, type EntriQr, type JenisQr } from '../api'
 
-// Form ini meniru Space 1:1: judul "1. isi datanya", type-grid 4 tombol
-// berikon, field per jenis, swatch warna QR, select "ukuran unduhan",
-// tombol "generate qr". Payload-nya tetap dibuat backend
-// (payload()/validasi() di app/models.py): link = URL apa adanya,
-// teks = teks biasa, wifi = WIFI:T:WPA;S:SSID;P:sandi;;, email = mailto:alamat.
-// TIDAK ada gambar/logo di dalam QR — jenis hanya menentukan format isi.
-//
-// Dua kontrol Space yang TIDAK dibawa ke sini (sengaja, bukan kelupaan):
-// - email subjek + isi pesan, dan wifi "jaringan tersembunyi": payload
-//   backend tidak punya field itu — KodeQREmail.payload() = mailto:alamat
-//   saja (data harus lolos regex email), dan payload WiFi tidak punya
-//   H:true. Kalau field itu dikirim, POST /qr akan 400.
-// - warna latar: Space tidak punya kontrolnya; selalu dikirim #FFFFFF.
-// - ukuran 1-20 (box size backend) diganti select "ukuran unduhan"
-//   256/512/1024 seperti Space; backend selalu dikirimi ukuran 10
-//   (default), dan PNG hasil unduhan di-rescale ke ukuran yang dipilih
-//   (lihat unduhPng di api.ts).
+// Payload dibuat backend: link = URL (https:// ditambah otomatis kalau
+// belum ada), teks = teks biasa, wifi = WIFI:T:WPA;S:SSID;P:sandi;;,
+// email = mailto:alamat. Jenis hanya menentukan format isi QR.
 const JENIS: Array<{ kode: JenisQr; warnaBox: string; ikon: ReactElement }> = [
   {
     kode: 'link',
@@ -93,7 +79,6 @@ export default function QrForm({ onBuat, notify, ukuranUnduhan, onUkuranUnduhan 
     document.getElementById(fieldId)?.focus()
   }
 
-  // Label otomatis persis seperti Space kalau "nama qr" dikosongkan.
   function labelOtomatis(data: string): string {
     if (nama.trim()) return nama.trim()
     if (jenis === 'link') return data.replace(/^https?:\/\//i, '').split('/')[0]
@@ -107,12 +92,12 @@ export default function QrForm({ onBuat, notify, ukuranUnduhan, onUkuranUnduhan 
     setError('')
     setInvalidId('')
 
-    // Validasi sisi klien — pesan dan aturannya sama seperti Space.
     let data = ''
     if (jenis === 'link') {
       data = linkUrl.trim()
       if (!data) { tampilError('link-nya masih kosong — isi dulu alamat link-nya ya.', 'linkUrl'); return }
-      if (!/^https?:\/\//i.test(data)) { tampilError('link harus diawali http:// atau https:// — contoh: https://google.com', 'linkUrl'); return }
+      if (!/^https?:\/\//i.test(data)) data = 'https://' + data
+      setLinkUrl(data)
       if (/\s/.test(data)) { tampilError('link tidak boleh mengandung spasi.', 'linkUrl'); return }
     } else if (jenis === 'teks') {
       data = teksIsi
@@ -182,7 +167,7 @@ export default function QrForm({ onBuat, notify, ukuranUnduhan, onUkuranUnduhan 
               <input className={inputKelas('linkUrl')} id="linkUrl" type="text" inputMode="url"
                 placeholder="https://contoh.com" autoComplete="off"
                 value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} />
-              <p className="hint">wajib diawali http:// atau https:// — contoh: https://joyoboyofarm.my.id</p>
+              <p className="hint">kalau belum ada https://, ditambahkan otomatis.</p>
             </div>
             <div className="field">
               <label htmlFor="linkLabel">nama qr <span style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>(opsional)</span></label>

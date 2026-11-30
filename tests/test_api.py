@@ -58,6 +58,23 @@ def test_polymorphism_konten_beda():
     assert r2.json()["konten_qr"] == "mailto:afif@example.com"
 
 
+def test_buat_qr_link_tanpa_skema_auto_https():
+    # Link tanpa http(s) -> https:// ditambahkan otomatis, bukan 400.
+    r = client.post("/qr", json={
+        "nama": "Joyoboyo", "jenis": "link", "data": "joyoboyofarm.my.id",
+    })
+    assert r.status_code == 201
+    assert r.json()["konten_qr"] == "https://joyoboyofarm.my.id"
+    assert r.json()["valid"] is True
+
+
+def test_link_hanya_skema_400():
+    r = client.post("/qr", json={
+        "nama": "X", "jenis": "link", "data": "https://",
+    })
+    assert r.status_code == 400
+
+
 def test_buat_qr_wifi_payload():
     r = client.post("/qr", json={
         "nama": "WiFi Kost", "jenis": "wifi", "data": "KostAnakBaik",
@@ -79,12 +96,14 @@ def test_gambar_endpoint_png():
 
 
 def test_validasi_endpoint():
-    # Tanpa menyimpan: link tanpa http -> tidak valid, tapi tetap 200
+    # Tanpa menyimpan: link tanpa http -> https:// ditambahkan otomatis,
+    # jadi valid, konten_qr-nya sudah lengkap. Tetap 200.
     r = client.post("/qr/validasi", json={
         "jenis": "link", "data": "www.google.com",
     })
     assert r.status_code == 200
-    assert r.json()["valid"] is False
+    assert r.json()["valid"] is True
+    assert r.json()["konten_qr"] == "https://www.google.com"
     r2 = client.post("/qr/validasi", json={
         "jenis": "link", "data": "https://www.google.com",
     })

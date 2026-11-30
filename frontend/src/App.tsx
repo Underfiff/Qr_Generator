@@ -4,13 +4,6 @@ import QrForm from './components/QrForm'
 import QrResult from './components/QrResult'
 import QrList from './components/QrList'
 
-// Halaman ini meniru Space QR Generator 1:1: hero dengan badge + h1
-// "bikin qr code semudah ngetik.", grid form/hasil, riwayat, footer,
-// dekorasi bintang/blob, dan toast. Yang TIDAK ada dari frontend lama:
-// navbar (Space tidak punya navbar) dan kartu kuning "cara pakainya".
-// Status backend tetap ditampilkan — tapi sebagai kotak error gaya Space
-// di atas grid (bukan navbar), supaya kondisi "backend tidak terjangkau"
-// tetap jelas tanpa merusak tampilan Space.
 export default function App() {
   const [daftar, setDaftar] = useState<EntriQr[]>([])
   const [terpilih, setTerpilih] = useState<EntriQr | null>(null)
@@ -69,7 +62,6 @@ export default function App() {
 
   return (
     <div className="wrap">
-      {/* dekorasi Space: bintang kuning, blob pink, bintang teal */}
       <svg className="deco spin" style={{ top: 6, right: '4%' }} width="44" height="44" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M16 2 L17.5 14.5 L30 16 L17.5 17.5 L16 30 L14.5 17.5 L2 16 L14.5 14.5 Z" fill="#FFE566" stroke="#111" strokeWidth="1.5" />
       </svg>

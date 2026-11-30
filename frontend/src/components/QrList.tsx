@@ -1,14 +1,6 @@
 import type { CSSProperties } from 'react'
 import { api, fmtWaktu, unduhPng, type ApiError, type EntriQr } from '../api'
 
-// Riwayat Space 1:1: judul "qr yang sudah dibuat" + hitungan Caveat,
-// tombol "hapus semua", empty state garis putus-putus, dan grid kartu
-// (miring -0.6deg / 0.6deg) berisi thumbnail, tag jenis + jam,
-// label, payload (maks 2 baris), tombol unduh + hapus per item.
-// Space tidak punya filter jenis dan tidak punya highlight item
-// terpilih — keduanya dihapus. Klik thumbnail/label tetap membuka
-// detailnya di kartu hasil (GET /qr/{id}), karena aplikasi React ini
-// butuh cara menampilkan detail; itu satu-satunya perilaku tambahan.
 const TAG_KELAS: Record<string, string> = {
   link: 'tag-coral',
   teks: 'tag-purple',

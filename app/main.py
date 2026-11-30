@@ -9,7 +9,7 @@ mati saat demo.
 
 Error handling:
 - 400 : jenis tidak dikenal, data kosong, ukuran di luar 1-20,
-        warna bukan format hex, link tanpa http(s), email tidak valid,
+        warna bukan format hex, link tidak valid, email tidak valid,
         WiFi tanpa sandi / keamanan tidak dikenal.
 - 404 : entri dengan ID tersebut tidak ada.
 - 422 : validasi input Pydantic (nama kosong, ukuran bukan angka).
@@ -31,9 +31,8 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# CORS: frontend React jalan di origin lain (localhost:3000), jadi
-# browser harus diizinkan memanggil API ini langsung. Tanpa ini,
-# fetch dari React diblokir browser (CORS error) walau API-nya hidup.
+# CORS: React jalan di origin lain (localhost:3000); tanpa ini fetch
+# dari browser diblokir (CORS error) walau API-nya hidup.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -42,7 +41,6 @@ app.add_middleware(
 )
 
 
-# --- Error handler global: 500, aplikasi tidak crash ---
 @app.exception_handler(Exception)
 async def handler_500(request: Request, exc: Exception):
     return JSONResponse(

@@ -1,16 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, unduhPng, type ApiError, type EntriQr, type ValidasiHasil } from '../api'
 
-// Kartu hasil Space 1:1: kartu lavender, bintang di pojok, kepala
-// "2. hasilnya" + tag jenis, frame putih (empty state berikon kuning atau
-// gambar QR 264px + label + kotak payload), lalu 2 tombol aksi:
-// "unduh png" (teal) dan "salin isi" (ghost).
-// Gambar PNG-nya dari backend: base64 dari POST /qr, atau
-// GET /qr/{id}/gambar kalau base64 kosong. Unduhan di-rescale ke
-// "ukuran unduhan" yang dipilih di form (256/512/1024 px).
-// Baris validasi kecil di bawah payload diambil dari
-// GET /qr/{id}/validasi — Space tidak punya baris ini, tapi endpoint
-// validasi harus tetap dipakai dan hasilnya harus kelihatan.
 const TAG_KELAS: Record<string, string> = {
   link: 'tag-coral',
   teks: 'tag-purple',

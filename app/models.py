@@ -42,7 +42,6 @@ class KodeQR(ABC):
         keamanan: str | None = None,
     ):
         self.nama = nama
-        # encapsulation: data + warna privat, dibaca lewat property
         self._data = data
         self._warna = warna
         self._warna_latar = warna_latar
@@ -119,13 +118,24 @@ class KodeQR(ABC):
 
 
 class KodeQRLink(KodeQR):
-    """QR link: data harus URL http:// atau https://."""
+    """QR link: https:// ditambahkan otomatis kalau belum ada."""
 
     jenis = "link"
     CONTOH = "https://www.google.com"
 
+    @staticmethod
+    def normalisasi_url(data: str) -> str:
+        """Tambah https:// kalau belum ada skema. 'www.google.com' ->
+        'https://www.google.com'; 'https://...' dibiarkan apa adanya."""
+        url = data.strip()
+        if not url:
+            return ""
+        if not url.lower().startswith(("http://", "https://")):
+            url = "https://" + url
+        return url
+
     def payload(self) -> str:
-        return self._data.strip()
+        return self.normalisasi_url(self._data)
 
     def deskripsi(self) -> str:
         return "QR berisi alamat website (URL)."
@@ -134,8 +144,10 @@ class KodeQRLink(KodeQR):
         valid, alasan = super().validasi()
         if not valid:
             return valid, alasan
-        if not self._data.strip().startswith(("http://", "https://")):
-            return False, "Link harus diawali http:// atau https://."
+        url = self.payload()
+        sisa = url.split("://", 1)[1] if "://" in url else ""
+        if not sisa.strip() or any(c.isspace() for c in url):
+            return False, "Link tidak valid."
         return True, "Valid."
 
 
@@ -199,7 +211,6 @@ class KodeQREmail(KodeQR):
         return True, "Valid."
 
 
-# Registry jenis: struktur data dict (nama -> class)
 JENIS: dict[str, type[KodeQR]] = {
     "link": KodeQRLink,
     "teks": KodeQRText,
@@ -211,7 +222,7 @@ JENIS: dict[str, type[KodeQR]] = {
 class EntriQR:
     """Satu QR yang sudah dibuat + gambar PNG-nya (bytes, in-memory)."""
 
-    _id_berikutnya = 1  # class attribute: counter ID
+    _id_berikutnya = 1
 
     def __init__(self, kode: KodeQR):
         self.id = EntriQR._id_berikutnya

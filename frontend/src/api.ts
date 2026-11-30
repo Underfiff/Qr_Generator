@@ -1,5 +1,4 @@
-// Lapisan API: semua panggilan ke backend FastAPI lewat sini.
-// Alamat backend dibaca dari VITE_API_URL, default http://localhost:8000.
+// VITE_API_URL ditanam saat build (Vite); default http://localhost:8000.
 export const API_URL =
   import.meta.env.VITE_API_URL?.replace(/\/$/, '') || 'http://localhost:8000'
 
@@ -43,8 +42,6 @@ export interface ApiError {
   pesan: string
 }
 
-// Ambil pesan "detail" dari jawaban error FastAPI (400/404/422),
-// atau tandai jelas kalau backend tidak terjangkau sama sekali.
 async function bacaError(res: Response): Promise<ApiError> {
   let pesan = `HTTP ${res.status}`
   try {
@@ -54,7 +51,6 @@ async function bacaError(res: Response): Promise<ApiError> {
       pesan = body.detail.map((d: { msg?: string }) => d.msg || 'Input tidak valid').join('; ')
     }
   } catch {
-    // biarkan pesan default HTTP status
   }
   return { status: res.status, pesan }
 }
@@ -86,11 +82,8 @@ export const api = {
   urlGambar: (id: number) => `${API_URL}/qr/${id}/gambar`,
 }
 
-// Unduh PNG QR dengan ukuran persis yang dipilih di Space ("ukuran unduhan"
-// 256 / 512 / 1024 px). Gambar dari backend digambar ulang ke canvas
-// sebesar itu (pixelated, jadi QR tetap tajam), lalu diunduh.
-// Backend sendiri menerima ukuran box 1-20; ukuran unduhan di sini murni
-// ukuran file yang disimpan, bukan box size backend.
+// Ukuran unduhan (256/512/1024 px) bukan box size backend (1-20):
+// PNG dari backend digambar ulang ke canvas sebesar itu, lalu diunduh.
 export async function unduhPng(src: string, namaFile: string, ukuranPx: number): Promise<void> {
   const img = new Image()
   await new Promise<void>((resolve, reject) => {
@@ -115,7 +108,6 @@ export async function unduhPng(src: string, namaFile: string, ukuranPx: number):
   document.body.removeChild(a)
 }
 
-// Format jam seperti Space: "18.42.07 wib" dari dibuat_pada backend (ISO).
 export function fmtWaktu(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
