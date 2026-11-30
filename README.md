@@ -15,7 +15,7 @@ Proyek Kompre: Fundamental Pemrograman, Arsitektur API, dan Containerization (Do
 | | |
 |---|---|
 | **Repositori GitHub** |https://github.com/Underfiff/Qr_Generator |
-| **Video Tutorial (Google Drive)** | https://drive.google.com/drive/folders/1NCoRYGp-msZkspkZhhfKTBE7PFlZ8I6h?usp=drive_link |
+| **Video Tutorial (Google Drive)** | _(https://drive.google.com/drive/folders/1NCoRYGp-msZkspkZhhfKTBE7PFlZ8I6h?usp=drive_link |
 
 ## Deskripsi Aplikasi
 

@@ -258,3 +258,11 @@ footer { margin-top: 56px; text-align: center; color: var(--text-secondary); fon
   max-width: calc(100vw - 32px); text-align: center; pointer-events: none;
 }
 .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+
+.btn-pill { border-radius: var(--radius-pill); padding: 14px 32px; }
+.notfound { min-height: 68vh; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; padding: 40px 0; }
+.notfound-card { max-width: 560px; width: 100%; text-align: center; padding: 36px 28px; }
+.notfound-code { font-size: clamp(4rem, 12vw, 7rem); font-weight: 800; line-height: 1; color: var(--color-primary); margin: 18px 0 6px; }
+.notfound-card h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 10px; }
+.notfound-text { font-size: 0.95rem; line-height: 1.65; color: var(--text-secondary); margin: 0 0 14px; }
+.notfound-path { display: inline-block; background: var(--bg-page); border: var(--border); border-radius: var(--radius-sm); padding: 6px 12px; font-weight: 700; font-size: 0.9rem; word-break: break-all; margin: 0 0 22px; }

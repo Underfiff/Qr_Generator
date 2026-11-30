@@ -5,6 +5,8 @@ import QrResult from './components/QrResult'
 import QrList from './components/QrList'
 
 export default function App() {
+  const pathname = window.location.pathname
+  const bukanBeranda = pathname !== '/' && pathname !== '' && pathname !== '/index.html'
   const [daftar, setDaftar] = useState<EntriQr[]>([])
   const [terpilih, setTerpilih] = useState<EntriQr | null>(null)
   const [backendHidup, setBackendHidup] = useState<boolean | null>(null)
@@ -28,6 +30,7 @@ export default function App() {
   }
 
   useEffect(() => {
+    if (bukanBeranda) return
     api.cekBackend()
       .then(() => setBackendHidup(true))
       .catch(() => setBackendHidup(false))
@@ -58,6 +61,30 @@ export default function App() {
     } catch (err) {
       setErrorGlobal((err as ApiError).pesan)
     }
+  }
+
+  if (bukanBeranda) {
+    return (
+      <div className="wrap">
+        <svg className="deco spin" style={{ top: 6, right: '4%' }} width="44" height="44" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 2 L17.5 14.5 L30 16 L17.5 17.5 L16 30 L14.5 17.5 L2 16 L14.5 14.5 Z" fill="#FFE566" stroke="#111" strokeWidth="1.5" />
+        </svg>
+        <svg className="deco floaty" style={{ top: 120, left: -14, '--rot': '-8deg' } as CSSProperties} width="58" height="58" viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M40 5 C55 5,75 20,75 40 C75 60,60 75,40 75 C20 75,5 60,5 40 C5 20,25 5,40 5Z" fill="#F9A8B8" />
+        </svg>
+        <main className="notfound">
+          <div className="card notfound-card">
+            <span className="tag tag-coral">error 404</span>
+            <p className="notfound-code">404</p>
+            <h1>halaman tidak ditemukan</h1>
+            <p className="notfound-text">alamat yang kamu buka tidak ada di aplikasi ini — mungkin salah ketik, atau halamannya sudah dihapus.</p>
+            <p><code className="notfound-path">{pathname}</code></p>
+            <a className="btn btn-pill" href="/">kembali ke beranda</a>
+          </div>
+        </main>
+        <footer>qr generator — bikin qr code semudah ngetik.</footer>
+      </div>
+    )
   }
 
   return (
