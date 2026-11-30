@@ -70,16 +70,16 @@ async function panggil<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  cekBackend: () => panggil<{ status: string }>('/'),
-  daftarJenis: () => panggil<JenisInfo[]>('/jenis'),
+  cekBackend: () => panggil<{ status: string }>('/api/'),
+  daftarJenis: () => panggil<JenisInfo[]>('/api/jenis'),
   daftarQr: (jenis?: string) =>
-    panggil<EntriQr[]>(jenis ? `/qr?jenis=${encodeURIComponent(jenis)}` : '/qr'),
-  detailQr: (id: number) => panggil<EntriQr>(`/qr/${id}`),
+    panggil<EntriQr[]>(jenis ? `/api/qr?jenis=${encodeURIComponent(jenis)}` : '/api/qr'),
+  detailQr: (id: number) => panggil<EntriQr>(`/api/qr/${id}`),
   buatQr: (body: Record<string, unknown>) =>
-    panggil<EntriQr>('/qr', { method: 'POST', body: JSON.stringify(body) }),
-  validasiQr: (id: number) => panggil<ValidasiHasil>(`/qr/${id}/validasi`),
-  hapusQr: (id: number) => panggil<{ detail: string }>(`/qr/${id}`, { method: 'DELETE' }),
-  urlGambar: (id: number) => `${API_URL}/qr/${id}/gambar`,
+    panggil<EntriQr>('/api/qr', { method: 'POST', body: JSON.stringify(body) }),
+  validasiQr: (id: number) => panggil<ValidasiHasil>(`/api/qr/${id}/validasi`),
+  hapusQr: (id: number) => panggil<{ detail: string }>(`/api/qr/${id}`, { method: 'DELETE' }),
+  urlGambar: (id: number) => `${API_URL}/api/qr/${id}/gambar`,
 }
 
 // Ukuran unduhan (256/512/1024 px) bukan box size backend (1-20):

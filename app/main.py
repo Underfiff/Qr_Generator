@@ -3,7 +3,7 @@
 Arsitektur: Client (curl / browser / Swagger UI) -> FastAPI (app ini)
 -> logika bisnis + generate QR di app/models.py -> store in-memory
 di app/store.py. Semua pertukaran data memakai JSON, kecuali
-GET /qr/{id}/gambar yang mengembalikan file PNG. Tanpa API luar —
+GET /api/qr/{id}/gambar yang mengembalikan file PNG. Tanpa API luar —
 QR dibuat sendiri dengan qrcode + Pillow, jadi tidak ada yang bisa
 mati saat demo.
 
@@ -17,7 +17,7 @@ Error handling:
 """
 from __future__ import annotations
 
-from fastapi import FastAPI, Request
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
@@ -39,6 +39,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+router = APIRouter(prefix="/api")
 
 
 @app.exception_handler(Exception)
@@ -75,12 +78,12 @@ def _buat_kode(data: QRBaru):
     return kode, None
 
 
-@app.get("/", tags=["health"])
+@router.get("/", tags=["health"])
 def root():
     return {"status": "ok", "aplikasi": "API QR Generator"}
 
 
-@app.get("/jenis", tags=["jenis"])
+@router.get("/jenis", tags=["jenis"])
 def daftar_jenis():
     """Daftar jenis QR + contoh datanya + format konten QR-nya."""
     hasil = []
@@ -92,7 +95,7 @@ def daftar_jenis():
     return hasil
 
 
-@app.post("/qr", response_model=QRRespons, status_code=201, tags=["qr"])
+@router.post("/qr", response_model=QRRespons, status_code=201, tags=["qr"])
 def buat_qr(data: QRBaru):
     """Buat QR baru. Gambar PNG dibuat beneran, dikembalikan sebagai base64."""
     kode, error = _buat_kode(data)
@@ -102,7 +105,7 @@ def buat_qr(data: QRBaru):
     return store.simpan(EntriQR(kode)).to_dict()
 
 
-@app.post("/qr/validasi", tags=["qr"])
+@router.post("/qr/validasi", tags=["qr"])
 def validasi_qr(data: ValidasiRequest):
     """Cek valid tidaknya isi QR, tanpa menyimpan (tidak membuat entri)."""
     kelas = JENIS.get(data.jenis.strip().lower())
@@ -119,7 +122,7 @@ def validasi_qr(data: ValidasiRequest):
             "konten_qr": kode.payload(), "valid": valid, "alasan": alasan}
 
 
-@app.get("/qr", response_model=list[QRRespons], tags=["qr"])
+@router.get("/qr", response_model=list[QRRespons], tags=["qr"])
 def daftar_qr(jenis: str | None = None):
     """Semua QR; bisa difilter ?jenis=link / teks / wifi / email."""
     hasil = store.semua()
@@ -128,7 +131,7 @@ def daftar_qr(jenis: str | None = None):
     return [e.to_dict() for e in hasil]
 
 
-@app.get("/qr/{entri_id}", response_model=QRRespons, tags=["qr"])
+@router.get("/qr/{entri_id}", response_model=QRRespons, tags=["qr"])
 def detail_qr(entri_id: int):
     entri = store.ambil(entri_id)
     if entri is None:
@@ -139,7 +142,7 @@ def detail_qr(entri_id: int):
     return entri.to_dict()
 
 
-@app.get("/qr/{entri_id}/gambar", tags=["qr"])
+@router.get("/qr/{entri_id}/gambar", tags=["qr"])
 def gambar_qr(entri_id: int):
     """Gambar PNG QR-nya langsung (bisa dibuka di browser / diunduh)."""
     entri = store.ambil(entri_id)
@@ -151,7 +154,7 @@ def gambar_qr(entri_id: int):
     return Response(content=entri.gambar_png, media_type="image/png")
 
 
-@app.get("/qr/{entri_id}/validasi", tags=["qr"])
+@router.get("/qr/{entri_id}/validasi", tags=["qr"])
 def validasi_tersimpan(entri_id: int):
     """Hasil validasi untuk QR yang sudah tersimpan."""
     entri = store.ambil(entri_id)
@@ -166,7 +169,7 @@ def validasi_tersimpan(entri_id: int):
             "valid": valid, "alasan": alasan}
 
 
-@app.delete("/qr/{entri_id}", tags=["qr"])
+@router.delete("/qr/{entri_id}", tags=["qr"])
 def hapus_qr(entri_id: int):
     if not store.hapus(entri_id):
         return JSONResponse(
@@ -174,3 +177,6 @@ def hapus_qr(entri_id: int):
             content={"detail": f"Entri id {entri_id} tidak ditemukan."},
         )
     return {"detail": f"Entri id {entri_id} sudah dihapus."}
+
+
+app.include_router(router)
