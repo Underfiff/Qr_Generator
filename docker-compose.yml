@@ -1,0 +1,23 @@
+# QR Generator — backend FastAPI (port 8000) + frontend React (port 3000).
+# Jalankan: docker compose up --build
+# Frontend: http://localhost:3000  |  Backend/Swagger: http://localhost:8000/docs
+#
+# Jujur: docker compose BELUM bisa dites di mesin ini (tidak ada Docker
+# di VM ini). Wajib dites sekali di laptop sebelum rekam video.
+services:
+  backend:
+    build: .
+    container_name: qr-generator-api
+    ports:
+      - "8000:8000"
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Alamat backend yang dipakai browser (lihat frontend/Dockerfile).
+        - VITE_API_URL=http://localhost:8000
+    container_name: qr-generator-web
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
