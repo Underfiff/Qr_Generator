@@ -1,54 +1,49 @@
-import { useEffect, useState } from 'react'
-import { api, API_URL, type ApiError, type EntriQr, type JenisInfo } from './api'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { api, API_URL, type ApiError, type EntriQr } from './api'
 import QrForm from './components/QrForm'
 import QrResult from './components/QrResult'
 import QrList from './components/QrList'
 
-function Bintang({ warna, gaya }: { warna: string; gaya: React.CSSProperties }) {
-  return (
-    <svg className="deco putar" style={gaya} width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M16 2 L17.5 14.5 L30 16 L17.5 17.5 L16 30 L14.5 17.5 L2 16 L14.5 14.5 Z"
-        fill={warna} stroke="#111" strokeWidth="1.5" />
-    </svg>
-  )
-}
-
+// Halaman ini meniru Space QR Generator 1:1: hero dengan badge + h1
+// "bikin qr code semudah ngetik.", grid form/hasil, riwayat, footer,
+// dekorasi bintang/blob, dan toast. Yang TIDAK ada dari frontend lama:
+// navbar (Space tidak punya navbar) dan kartu kuning "cara pakainya".
+// Status backend tetap ditampilkan — tapi sebagai kotak error gaya Space
+// di atas grid (bukan navbar), supaya kondisi "backend tidak terjangkau"
+// tetap jelas tanpa merusak tampilan Space.
 export default function App() {
-  const [jenisInfo, setJenisInfo] = useState<JenisInfo[]>([])
   const [daftar, setDaftar] = useState<EntriQr[]>([])
   const [terpilih, setTerpilih] = useState<EntriQr | null>(null)
-  const [filter, setFilter] = useState('')
-  const [error, setError] = useState<ApiError | null>(null)
   const [backendHidup, setBackendHidup] = useState<boolean | null>(null)
+  const [errorGlobal, setErrorGlobal] = useState('')
+  const [ukuranUnduhan, setUkuranUnduhan] = useState(512)
+  const [toast, setToast] = useState('')
+  const toastTimer = useRef<number | undefined>(undefined)
 
-  async function muatDaftar(jenis = filter) {
+  function notify(pesan: string) {
+    setToast(pesan)
+    window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(''), 2600)
+  }
+
+  async function muatDaftar() {
     try {
-      setDaftar(await api.daftarQr(jenis || undefined))
+      setDaftar(await api.daftarQr())
     } catch (err) {
-      setError(err as ApiError)
+      setErrorGlobal((err as ApiError).pesan)
     }
   }
 
   useEffect(() => {
-    // Cek backend + muat jenis dan daftar saat halaman dibuka.
-    // Kalau backend mati, tampilkan kotak "backend tidak terjangkau"
-    // — jangan pura-pura data kosong.
     api.cekBackend()
       .then(() => setBackendHidup(true))
       .catch(() => setBackendHidup(false))
-    api.daftarJenis().then(setJenisInfo).catch((err: ApiError) => setError(err))
     muatDaftar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  function gantiFilter(jenis: string) {
-    setFilter(jenis)
-    setError(null)
-    muatDaftar(jenis)
-  }
-
   function setelahBuat(entri: EntriQr) {
-    setError(null)
+    setErrorGlobal('')
     setTerpilih(entri)
     setDaftar((lama) => [entri, ...lama.filter((e) => e.id !== entri.id)])
   }
@@ -58,94 +53,89 @@ export default function App() {
     setDaftar((lama) => lama.filter((e) => e.id !== id))
   }
 
+  function setelahSemuaHapus() {
+    setTerpilih(null)
+    setDaftar([])
+  }
+
   async function pilihEntri(entri: EntriQr) {
-    setError(null)
+    setErrorGlobal('')
     try {
       setTerpilih(await api.detailQr(entri.id))
     } catch (err) {
-      setError(err as ApiError)
+      setErrorGlobal((err as ApiError).pesan)
     }
   }
 
   return (
-    <div className="app">
-      <nav className="nav">
-        <span className="logo">
-          <span className="icon-box">▦</span>
-          qr generator
-        </span>
-        <span className={`status ${backendHidup === true ? 'ok' : backendHidup === false ? 'gagal' : ''}`}>
-          {backendHidup === null && 'lagi cek backend...'}
-          {backendHidup === true && '● backend terhubung'}
-          {backendHidup === false && '● backend tidak terjangkau'}
-        </span>
-      </nav>
+    <div className="wrap">
+      {/* dekorasi Space: bintang kuning, blob pink, bintang teal */}
+      <svg className="deco spin" style={{ top: 6, right: '4%' }} width="44" height="44" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2 L17.5 14.5 L30 16 L17.5 17.5 L16 30 L14.5 17.5 L2 16 L14.5 14.5 Z" fill="#FFE566" stroke="#111" strokeWidth="1.5" />
+      </svg>
+      <svg className="deco floaty" style={{ top: 120, left: -14, '--rot': '-8deg' } as CSSProperties} width="58" height="58" viewBox="0 0 80 80" aria-hidden="true">
+        <path d="M40 5 C55 5,75 20,75 40 C75 60,60 75,40 75 C20 75,5 60,5 40 C5 20,25 5,40 5Z" fill="#F9A8B8" />
+      </svg>
+      <svg className="deco" style={{ top: 230, right: -8 }} width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2 L17.5 14.5 L30 16 L17.5 17.5 L16 30 L14.5 17.5 L2 16 L14.5 14.5 Z" fill="#4ECDC4" stroke="#111" strokeWidth="1.5" />
+      </svg>
 
       <header className="hero">
-        <Bintang warna="#FFE566" gaya={{ top: 24, right: 40 }} />
-        <Bintang warna="#F9A8B8" gaya={{ top: 90, right: 180, width: 20, height: 20 }} />
-        <span className="tag tag-isi">fastapi + react + docker</span>
-        <h1>buat kode qr, scan langsung jalan</h1>
-        <p>
-          Link, teks, WiFi, atau email — jenisnya menentukan isi QR.
-          WiFi langsung nyambung pas di-scan, link langsung buka browser.
-          QR dibuat beneran oleh backend, tanpa API luar.
-        </p>
+        <span className="hero-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z" />
+          </svg>
+          generator qr beneran, langsung dari browser
+        </span>
+        <h1>bikin <span className="hl-coral">qr code</span><br />semudah <span className="hl-teal">ngetik.</span></h1>
+        <p className="hero-sub">pilih jenisnya — link, teks, wifi, atau email — isi datanya, lalu klik generate. qr-nya asli, bisa langsung di-scan dan diunduh sebagai png.</p>
+        <span className="hero-note">tinggal isi, klik, scan! ✦</span>
       </header>
 
       {backendHidup === false && (
-        <div className="kotak-error" role="alert">
-          <strong>backend tidak terjangkau</strong>
-          <p>
-            Frontend jalan, tapi FastAPI tidak menjawab di {API_URL}.
-            Jalankan dulu backendnya: <code>uvicorn app.main:app --reload</code> di
-            folder proyek, atau <code>docker compose up</code>. Sampai backend hidup,
-            form dan daftar di bawah tidak bisa dipakai.
-          </p>
+        <div className="error-box show error-box-global" role="alert">
+          backend tidak terjangkau — frontend jalan, tapi FastAPI tidak menjawab di {API_URL}.
+          Jalankan dulu backendnya: <code>uvicorn app.main:app --reload</code> di folder proyek,
+          atau <code>docker compose up</code>. Sampai backend hidup, form dan daftar di bawah tidak bisa dipakai.
         </div>
       )}
 
-      {error && (
-        <div className="kotak-error" role="alert">
-          <strong>ada error {error.status ? `(HTTP ${error.status})` : ''}</strong>
-          <p>{error.pesan}</p>
-          <div className="aksi">
-            <button className="btn btn-ghost" type="button" onClick={() => setError(null)}>
-              tutup
-            </button>
-          </div>
-        </div>
+      {errorGlobal && (
+        <div className="error-box show error-box-global" role="alert">{errorGlobal}</div>
       )}
 
       <main className="grid">
         <QrForm
-          jenisInfo={jenisInfo}
           onBuat={setelahBuat}
-          onError={setError}
+          notify={notify}
+          ukuranUnduhan={ukuranUnduhan}
+          onUkuranUnduhan={setUkuranUnduhan}
         />
-        <QrResult entri={terpilih} onError={setError} onHapus={setelahHapus} />
+        <QrResult
+          entri={terpilih}
+          onError={(err) => setErrorGlobal(err.pesan)}
+          notify={notify}
+          ukuranUnduhan={ukuranUnduhan}
+        />
       </main>
 
-      <section style={{ marginTop: 24 }}>
-        <QrList
-          daftar={daftar}
-          filter={filter}
-          terpilihId={terpilih?.id ?? null}
-          onFilter={gantiFilter}
-          onPilih={pilihEntri}
-        />
-      </section>
+      <QrList
+        daftar={daftar}
+        onPilih={pilihEntri}
+        onHapus={setelahHapus}
+        onSemuaHapus={setelahSemuaHapus}
+        onError={(err) => setErrorGlobal(err.pesan)}
+        notify={notify}
+        ukuranUnduhan={ukuranUnduhan}
+      />
 
-      <footer style={{ marginTop: 32 }}>
-        <div className="card card-kuning">
-          <h3>cara pakainya</h3>
-          <p>
-            1) Isi form dan klik “buat qr”. 2) Scan gambarnya pakai HP — WiFi langsung
-            nyambung, link langsung buka. 3) Klik QR di daftar untuk detail, validasi,
-            atau hapus. API-nya bisa dicoba langsung di <code>{API_URL}/docs</code> (Swagger UI).
-          </p>
-        </div>
+      <footer>
+        qr dibuat oleh backend fastapi — datanya dikirim ke backend di {API_URL} dan
+        tersimpan di sana selama server jalan.<br />
+        daftar di atas dimuat dari backend, bukan dari browser ini saja.
       </footer>
+
+      <div className={`toast${toast ? ' show' : ''}`} role="status" aria-live="polite">{toast}</div>
     </div>
   )
 }

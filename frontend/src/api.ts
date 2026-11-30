@@ -85,3 +85,41 @@ export const api = {
   hapusQr: (id: number) => panggil<{ detail: string }>(`/qr/${id}`, { method: 'DELETE' }),
   urlGambar: (id: number) => `${API_URL}/qr/${id}/gambar`,
 }
+
+// Unduh PNG QR dengan ukuran persis yang dipilih di Space ("ukuran unduhan"
+// 256 / 512 / 1024 px). Gambar dari backend digambar ulang ke canvas
+// sebesar itu (pixelated, jadi QR tetap tajam), lalu diunduh.
+// Backend sendiri menerima ukuran box 1-20; ukuran unduhan di sini murni
+// ukuran file yang disimpan, bukan box size backend.
+export async function unduhPng(src: string, namaFile: string, ukuranPx: number): Promise<void> {
+  const img = new Image()
+  await new Promise<void>((resolve, reject) => {
+    img.onload = () => resolve()
+    img.onerror = () => reject(new Error('Gambar QR gagal dimuat.'))
+    img.src = src
+  })
+  const canvas = document.createElement('canvas')
+  canvas.width = ukuranPx
+  canvas.height = ukuranPx
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Canvas tidak tersedia.')
+  ctx.imageSmoothingEnabled = false
+  ctx.fillStyle = '#FFFFFF'
+  ctx.fillRect(0, 0, ukuranPx, ukuranPx)
+  ctx.drawImage(img, 0, 0, ukuranPx, ukuranPx)
+  const a = document.createElement('a')
+  a.download = namaFile
+  a.href = canvas.toDataURL('image/png')
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+}
+
+// Format jam seperti Space: "18.42.07 wib" dari dibuat_pada backend (ISO).
+export function fmtWaktu(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  const pad = (n: number) => (n < 10 ? '0' : '') + n
+  return `${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())} wib`
+}
+
