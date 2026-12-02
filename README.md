@@ -7,9 +7,9 @@ QR dibuat sendiri dengan `qrcode` + Pillow, tanpa API luar.
 
 - **Nama:** Afif Fahri Afrizal
 - **NIM:** 2371020001
-- **Kelas:** *(isi kelasmu)*
-- **Link GitHub:** *(isi setelah push — repo harus publik)*
-- **Link Video (Drive):** *(isi setelah upload — akses "Siapa saja yang memiliki link")*
+- **Kelas:** *VII B*
+- **Link GitHub:** *https://github.com/Underfiff/Qr_Generator*
+- **Link Video (Drive):** *https://drive.google.com/drive/folders/1NCoRYGp-msZkspkZhhfKTBE7PFlZ8I6h?usp=sharing*
 
 ## Cara Kerja
 

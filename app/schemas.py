@@ -1,10 +1,3 @@
-"""Skema request/response (Pydantic).
-
-Validasi Pydantic di sini menghasilkan 422 (misal ukuran bukan angka,
-atau jenis tidak diisi). Validasi bisnis — data kosong, jenis tidak
-dikenal, ukuran di luar 1-20, warna bukan hex — dicek di app/main.py
-dan menghasilkan 400, sebelum QR dibuat.
-"""
 from __future__ import annotations
 
 from pydantic import BaseModel, Field

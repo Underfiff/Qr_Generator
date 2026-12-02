@@ -1,10 +1,6 @@
-# Build frontend dulu, lalu sajikan hasil build statis.
-# Pakai node:20-alpine supaya image kecil.
+
 FROM node:20-alpine AS build
 WORKDIR /app
-# VITE_API_URL dipakai saat build (Vite menanamnya ke JS) — ini alamat
-# yang dipakai BROWSER, jadi harus alamat yang bisa dijangkau browser,
-# yaitu localhost:8000 di laptop yang sama.
 ARG VITE_API_URL=http://localhost:8000
 ENV VITE_API_URL=$VITE_API_URL
 COPY package.json ./
