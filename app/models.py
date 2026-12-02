@@ -1,19 +1,4 @@
-"""Model bisnis QR Generator.
 
-OOP yang dipakai (minimal 2 pilar, di sini 3 pilar):
-1. Encapsulation  : data dan warna disimpan sebagai atribut privat (_data,
-                    _warna, _warna_latar) dan hanya dibaca lewat property.
-2. Inheritance     : KodeQRLink, KodeQRText, KodeQRWiFi, dan KodeQREmail
-                    mewarisi class KodeQR.
-3. Polymorphism    : method payload() dan validasi() beda rumusnya di tiap
-                    turunan — data yang sama menghasilkan isi QR yang
-                    berbeda — tapi dipanggil dengan cara yang sama dari
-                    endpoint.
-
-QR dibuat beneran (bukan gambar contoh) dengan library qrcode + Pillow,
-di memori saja (BytesIO), tanpa API luar — jadi tidak ada yang bisa mati
-saat demo.
-"""
 from __future__ import annotations
 
 import io
@@ -220,16 +205,27 @@ JENIS: dict[str, type[KodeQR]] = {
 
 
 class EntriQR:
-    """Satu QR yang sudah dibuat + gambar PNG-nya (bytes, in-memory)."""
+    """Satu QR yang sudah dibuat + gambar PNG-nya (bytes).
+    """
 
     _id_berikutnya = 1
 
-    def __init__(self, kode: KodeQR):
-        self.id = EntriQR._id_berikutnya
-        EntriQR._id_berikutnya += 1
+    def __init__(
+        self,
+        kode: KodeQR,
+        id: int | None = None,
+        dibuat_pada: str | None = None,
+        gambar_png: bytes | None = None,
+    ):
+        if id is None:
+            self.id = EntriQR._id_berikutnya
+            EntriQR._id_berikutnya += 1
+        else:
+            self.id = id
+            EntriQR._id_berikutnya = max(EntriQR._id_berikutnya, id + 1)
         self.kode = kode
-        self.dibuat_pada = datetime.now().isoformat(timespec="seconds")
-        self._gambar_png = kode.buat_gambar_png()
+        self.dibuat_pada = dibuat_pada or datetime.now().isoformat(timespec="seconds")
+        self._gambar_png = gambar_png if gambar_png is not None else kode.buat_gambar_png()
 
     @property
     def gambar_png(self) -> bytes:

@@ -1,20 +1,4 @@
-"""API QR Generator — FastAPI.
 
-Arsitektur: Client (curl / browser / Swagger UI) -> FastAPI (app ini)
--> logika bisnis + generate QR di app/models.py -> store in-memory
-di app/store.py. Semua pertukaran data memakai JSON, kecuali
-GET /api/qr/{id}/gambar yang mengembalikan file PNG. Tanpa API luar —
-QR dibuat sendiri dengan qrcode + Pillow, jadi tidak ada yang bisa
-mati saat demo.
-
-Error handling:
-- 400 : jenis tidak dikenal, data kosong, ukuran di luar 1-20,
-        warna bukan format hex, link tidak valid, email tidak valid,
-        WiFi tanpa sandi / keamanan tidak dikenal.
-- 404 : entri dengan ID tersebut tidak ada.
-- 422 : validasi input Pydantic (nama kosong, ukuran bukan angka).
-- 500 : error tak terduga — ditangkap handler, aplikasi tidak crash.
-"""
 from __future__ import annotations
 
 from fastapi import APIRouter, FastAPI, Request

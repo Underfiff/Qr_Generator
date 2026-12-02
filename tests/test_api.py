@@ -169,6 +169,20 @@ def test_entri_tidak_ada_404():
     assert client.delete("/api/qr/999").status_code == 404
 
 
+def test_qr_tersimpan_di_database():
+    # Buat QR lewat API, lalu baca ulang langsung dari store (SQLite) —
+    # datanya harus tetap ada dengan konten yang sama.
+    r = client.post("/api/qr", json={
+        "nama": "DB", "jenis": "link", "data": "joyoboyofarm.my.id",
+    })
+    assert r.status_code == 201
+    oid = r.json()["id"]
+    entri = store.ambil(oid)
+    assert entri is not None
+    assert entri.kode.payload() == "https://joyoboyofarm.my.id"
+    assert len(store.semua()) == 1
+
+
 def test_daftar_filter_dan_hapus():
     client.post("/api/qr", json={"nama": "L", "jenis": "link",
                              "data": "https://example.com"})
